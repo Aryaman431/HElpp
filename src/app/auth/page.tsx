@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "@/lib/router";
 import { SignIn, SignUp } from "@clerk/clerk-react";
@@ -8,12 +8,52 @@ import { Logo } from "@/components/Logo";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import heroImg from "@/assets/hero-volunteers.jpg";
 
-const Auth = () => {
+const AuthForm = () => {
   const [params] = useSearchParams();
   const initialMode = params.get("mode") === "signup" ? "signup" : "login";
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const redirectUrl = params.get("redirect") || "/dashboard";
 
+  return (
+    <div className="w-full max-w-md space-y-8">
+      <div className="space-y-3">
+        <span className="eyebrow">{mode === "signup" ? "Join the movement" : "Welcome back"}</span>
+        <h1 className="text-4xl font-bold tracking-tight text-navy">
+          {mode === "signup" ? "Start changing things." : "Sign in to keep going."}
+        </h1>
+        <p className="text-muted-foreground">
+          {mode === "signup"
+            ? "Find local causes, earn ranks, unlock brand rewards."
+            : "Continue building your impact."}
+        </p>
+      </div>
+
+      <div className="flex justify-center w-full">
+        {mode === "signup" ? (
+          <SignUp routing="virtual" fallbackRedirectUrl={redirectUrl} />
+        ) : (
+          <SignIn routing="virtual" fallbackRedirectUrl={redirectUrl} />
+        )}
+      </div>
+
+      <div className="text-center text-sm text-muted-foreground mt-4">
+        {mode === "signup" ? "Already have an account?" : "New to Impacto?"}{" "}
+        <button onClick={() => setMode(mode === "signup" ? "login" : "signup")} className="text-amber font-semibold hover:underline">
+          {mode === "signup" ? "Sign in" : "Create one"}
+        </button>
+      </div>
+
+      <div className="glass-card p-4 flex items-start gap-3 text-sm mt-8">
+        <Sparkles className="w-4 h-4 text-amber mt-0.5 flex-shrink-0" />
+        <p className="text-muted-foreground">
+          Want to post events for your NGO? Sign up first, then create your organization from the dashboard.
+        </p>
+      </div>
+    </div>
+  );
+};
+
+const Auth = () => {
   return (
     <div className="min-h-screen flex bg-stone">
       {/* Left: form */}
@@ -25,41 +65,9 @@ const Auth = () => {
           </Link>
         </div>
         <div className="flex-1 flex items-center justify-center pt-8">
-          <div className="w-full max-w-md space-y-8">
-            <div className="space-y-3">
-              <span className="eyebrow">{mode === "signup" ? "Join the movement" : "Welcome back"}</span>
-              <h1 className="text-4xl font-bold tracking-tight text-navy">
-                {mode === "signup" ? "Start changing things." : "Sign in to keep going."}
-              </h1>
-              <p className="text-muted-foreground">
-                {mode === "signup"
-                  ? "Find local causes, earn ranks, unlock brand rewards."
-                  : "Continue building your impact."}
-              </p>
-            </div>
-
-            <div className="flex justify-center w-full">
-              {mode === "signup" ? (
-                 <SignUp routing="virtual" fallbackRedirectUrl={redirectUrl} />
-              ) : (
-                 <SignIn routing="virtual" fallbackRedirectUrl={redirectUrl} />
-              )}
-            </div>
-
-            <div className="text-center text-sm text-muted-foreground mt-4">
-              {mode === "signup" ? "Already have an account?" : "New to Impacto?"}{" "}
-              <button onClick={() => setMode(mode === "signup" ? "login" : "signup")} className="text-amber font-semibold hover:underline">
-                {mode === "signup" ? "Sign in" : "Create one"}
-              </button>
-            </div>
-
-            <div className="glass-card p-4 flex items-start gap-3 text-sm mt-8">
-              <Sparkles className="w-4 h-4 text-amber mt-0.5 flex-shrink-0" />
-              <p className="text-muted-foreground">
-                Want to post events for your NGO? Sign up first, then create your organization from the dashboard.
-              </p>
-            </div>
-          </div>
+          <Suspense fallback={<div className="w-full max-w-md h-64 animate-pulse rounded-xl bg-muted" />}>
+            <AuthForm />
+          </Suspense>
         </div>
       </div>
 
